@@ -19,14 +19,27 @@ _00002_hf_download() {
 }
 
 _00003_download_model() {
-  _00001_log INFO "model: $MODEL_REPO/$MODEL_DIR"
-  local started
+  local started include
+  model_dir="${MODEL_DIR:-}"
+  model_dir="${model_dir%/}"
+  if [ -n "$model_dir" ] && [ "$model_dir" != . ]; then
+    include="$model_dir/*"
+    model_dir="/models/$model_dir"
+  elif [ -n "${MODEL_FILE:-}" ]; then
+    include="$(sed -E 's/-[0-9]{5}-of-/-*-of-/' <<< "$MODEL_FILE")"
+    model_dir=/models
+  else
+    _00001_log ERROR "model: set MODEL_FILE when MODEL_DIR is empty"
+    exit 1
+  fi
+  _00001_log INFO "model: $MODEL_REPO/$include"
   started=$(date +%s)
-  _00002_hf_download "$MODEL_REPO" --include "$MODEL_DIR/*" --local-dir /models || {
+  _00002_hf_download "$MODEL_REPO" --include "$include" --local-dir /models || {
     _00001_log ERROR "model: download failed"
     exit 1
   }
-  _00001_log INFO "model: $(du -sh "/models/$MODEL_DIR" | cut -f1) downloaded in $(( $(date +%s) - started ))s"
+  _00005_pick_model_file
+  _00001_log INFO "model: $(du -sh "$model_dir" | cut -f1) downloaded in $(( $(date +%s) - started ))s"
 }
 
 _00004_download_mmproj() {
@@ -41,12 +54,17 @@ _00004_download_mmproj() {
 }
 
 _00005_pick_model_file() {
+  local files missing="no .gguf file found"
+  files=("$model_dir"/*.gguf)
+  model="${files[0]}"
   if [ -n "${MODEL_FILE:-}" ]; then
-    model="/models/$MODEL_DIR/$MODEL_FILE"
-  else
-    model="$(ls /models/"$MODEL_DIR"/*.gguf | head -n 1)"
+    model="$model_dir/$MODEL_FILE"
+    missing="$MODEL_FILE not found"
   fi
-  _00001_log INFO "model: loading $(basename "$model")"
+  [ -f "$model" ] || {
+    _00001_log ERROR "model: $missing, check MODEL_REPO, MODEL_DIR and MODEL_FILE"
+    exit 1
+  }
 }
 
 _00006_require_api_key() {
@@ -110,6 +128,5 @@ fi
 _00007_default_listen "$@"
 _00003_download_model
 _00004_download_mmproj
-_00005_pick_model_file
-_00001_log INFO "server: starting llama-server"
+_00001_log INFO "server: starting llama-server with $(basename "$model")"
 _00008_run_server "$@"
