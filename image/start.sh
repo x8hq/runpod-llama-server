@@ -117,12 +117,22 @@ _00009_load_model_defaults() {
   done < "$MODEL_ENV"
 }
 
+_00010_read_start_args() {
+  local parsed
+  parsed="$(xargs -r printf '%s\n' <<< "${START_ARGS:-}" 2>/dev/null)" || {
+    _00001_log ERROR "server: START_ARGS has an unmatched quote"
+    exit 1
+  }
+  [ -z "$parsed" ] || mapfile -t start_args <<< "$parsed"
+}
+
 mmproj_args=()
 listen_args=()
+start_args=()
 _00006_require_api_key
 _00009_load_model_defaults
 if [ "$#" -eq 0 ]; then
-  read -ra start_args <<< "${START_ARGS:-}"
+  _00010_read_start_args
   set -- "${start_args[@]}"
 fi
 _00007_default_listen "$@"
