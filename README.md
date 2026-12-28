@@ -30,7 +30,7 @@ LLAMA_API_KEY={{ RUNPOD_SECRET_LLAMA_KEY }}
 HF_TOKEN={{ RUNPOD_SECRET_HF_TOKEN }}
 ```
 
-Any variable from `models/<tag>.env` can be overridden in the template. When changing `MODEL_REPO`, also set `MODEL_DIR` and the `MMPROJ_*` variables to match; set `MMPROJ_REPO` to an empty value for text-only models. `MODEL_FILE` is optional; without it the first `.gguf` in `MODEL_DIR` is loaded and the other shards follow. For a repo with its `.gguf` files at the top level, set `MODEL_DIR` to an empty value and `MODEL_FILE` to the file, or to its first shard; only that model is downloaded.
+Any variable from `models/<tag>.env` can be overridden in the template. When changing `MODEL_REPO`, also set `MODEL_DIR` and the `MMPROJ_*` variables to match; set `MMPROJ_REPO` to an empty value for text-only models. `MODEL_REVISION` and `MMPROJ_REVISION` pin the exact commit of each repo; the built-in ones are ignored for a repo set in the template, which uses `main` unless its revision is set too. `MODEL_FILE` is optional; without it the first `.gguf` in `MODEL_DIR` is loaded and the other shards follow. For a repo with its `.gguf` files at the top level, set `MODEL_DIR` to an empty value and `MODEL_FILE` to the file, or to its first shard; only that model is downloaded.
 
 `LLAMA_API_KEY` is required: at least 16 characters, without spaces, quotes, commas or braces. The container exits at startup if it is missing or does not follow these rules. Fast Hugging Face downloads are on by default through `HF_XET_HIGH_PERFORMANCE=1`; set it to `0` if a pod runs short on CPU or memory while downloading.
 
@@ -61,6 +61,7 @@ Without `--host` and `--port` in the start command the server listens on `0.0.0.
 |---|---|
 | `Dockerfile` | llama.cpp server plus the Hugging Face downloader |
 | `image/start.sh` | downloads the model, then runs the server |
+| `image/requirements.txt` | the exact Python packages of the downloader, with hashes |
 | `image/log.awk` | makes the log lines short and even |
 | `models/` | the settings of each tag |
 | `.github/` | builds the image and deletes old ones |

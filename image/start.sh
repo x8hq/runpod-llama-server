@@ -43,7 +43,7 @@ _00003_download_model() {
   fi
   _00001_log INFO "model: $MODEL_REPO/$include"
   started=$(date +%s)
-  _00002_hf_download "$MODEL_REPO" --include "$include" --local-dir /models || {
+  _00002_hf_download "$MODEL_REPO" --revision "${MODEL_REVISION:-main}" --include "$include" --local-dir /models || {
     _00001_log ERROR "model: download failed"
     exit 1
   }
@@ -55,7 +55,7 @@ _00004_download_mmproj() {
   [ -n "${MMPROJ_REPO:-}" ] || return 0
   local file="${MMPROJ_FILE:-mmproj-BF16.gguf}"
   _00001_log INFO "vision: $MMPROJ_REPO/$file"
-  _00002_hf_download "$MMPROJ_REPO" "$file" --local-dir /models/mmproj || {
+  _00002_hf_download "$MMPROJ_REPO" "$file" --revision "${MMPROJ_REVISION:-main}" --local-dir /models/mmproj || {
     _00001_log ERROR "vision: download failed"
     exit 1
   }
@@ -118,10 +118,14 @@ _00008_run_server() {
 }
 
 _00009_load_model_defaults() {
-  local line key
+  local line key own_model="${MODEL_REPO+set}" own_mmproj="${MMPROJ_REPO+set}"
   while IFS= read -r line || [ -n "$line" ]; do
     key="${line%%=*}"
-    [ -n "$key" ] || continue
+    case "$key" in
+      "") continue ;;
+      MODEL_REVISION) [ -z "$own_model" ] || continue ;;
+      MMPROJ_REVISION) [ -z "$own_mmproj" ] || continue ;;
+    esac
     [ -n "${!key+set}" ] || export "$key=${line#*=}"
   done < "$MODEL_ENV"
 }
