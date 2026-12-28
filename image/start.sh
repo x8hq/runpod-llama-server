@@ -15,7 +15,16 @@ _00001_log() {
 }
 
 _00002_hf_download() {
-  hf download "$@" 2>&1 >/dev/null | mawk -W interactive -v src=hf -f "$LOG_AWK"
+  local log_pid code=0
+  exec 3> >(exec mawk -W interactive -v src=hf -f "$LOG_AWK")
+  log_pid=$!
+  hf download "$@" 2>&3 >/dev/null 3>&- &
+  download_pid=$!
+  exec 3>&-
+  wait "$download_pid" || code=$?
+  download_pid=""
+  wait "$log_pid" || true
+  return "$code"
 }
 
 _00003_download_model() {
@@ -126,6 +135,14 @@ _00010_read_start_args() {
   [ -z "$parsed" ] || mapfile -t start_args <<< "$parsed"
 }
 
+_00011_stop_early() {
+  [ -z "$download_pid" ] || kill -TERM "$download_pid" 2>/dev/null || true
+  _00001_log INFO "pod: stopped before the server started"
+  exit 143
+}
+
+download_pid=""
+trap _00011_stop_early TERM INT
 mmproj_args=()
 listen_args=()
 start_args=()
