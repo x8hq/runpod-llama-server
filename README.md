@@ -32,7 +32,7 @@ HF_TOKEN={{ RUNPOD_SECRET_HF_TOKEN }}
 
 Any variable from `models/<tag>.env` can be overridden in the template. When changing `MODEL_REPO`, also set `MODEL_DIR` and the `MMPROJ_*` variables to match; set `MMPROJ_REPO` to an empty value for text-only models. `MODEL_FILE` is optional; without it the first `.gguf` in `MODEL_DIR` is loaded and the other shards follow.
 
-`LLAMA_API_KEY` is required; the container exits at startup without it. Fast Hugging Face downloads are on by default through `HF_XET_HIGH_PERFORMANCE=1`; set it to `0` if a pod runs short on CPU or memory while downloading.
+`LLAMA_API_KEY` is required: at least 16 characters, without spaces, quotes, commas or braces. The container exits at startup if it is missing or does not follow these rules. Fast Hugging Face downloads are on by default through `HF_XET_HIGH_PERFORMANCE=1`; set it to `0` if a pod runs short on CPU or memory while downloading.
 
 `HF_TOKEN` is optional for public models and required for private or gated ones; a read token is enough.
 
