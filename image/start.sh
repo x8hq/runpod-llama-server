@@ -50,8 +50,14 @@ _00005_pick_model_file() {
 }
 
 _00006_require_api_key() {
-  [ -n "${LLAMA_API_KEY:-}" ] && return 0
-  _00001_log ERROR "server: LLAMA_API_KEY is not set, refusing to start without authentication"
+  local reason=""
+  case "${LLAMA_API_KEY:-}" in
+    "") reason="is not set" ;;
+    *[[:space:]]* | *[\"\',{}]*) reason="has a space, quote, comma or brace" ;;
+    *) [ "${#LLAMA_API_KEY}" -ge 16 ] || reason="is shorter than 16 characters" ;;
+  esac
+  [ -n "$reason" ] || return 0
+  _00001_log ERROR "server: LLAMA_API_KEY $reason, refusing to start without safe authentication"
   exit 1
 }
 
