@@ -9,6 +9,9 @@ has the settings and the list of files.
   `.github/workflows/build.yml` and in the table of the README. No `latest` tag.
 - Keep the `server-cuda12` base image; the README says why.
 - `START_ARGS` lives only in `models/<tag>.env`; the README points to it.
+- Everything is pinned: the base image by digest, the Python packages by hash,
+  the actions by commit and the models by revision. After changing
+  `huggingface_hub`, write the lock again: `echo 'huggingface_hub==<version>' | uv pip compile - --python-version 3.12 --python-platform x86_64-unknown-linux-gnu --generate-hashes --no-annotate --no-header -o image/requirements.txt`.
 - No API key or token in the image, the `.env` files or the logs. They come
   from the RunPod template.
 - A push to `main` that changes the image files builds and publishes the image,
