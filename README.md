@@ -40,6 +40,8 @@ Any variable from `models/<tag>.env` can be overridden in the template. When cha
 
 Leave it empty to use `START_ARGS` from `models/<tag>.env`. A start command set in the template replaces `START_ARGS` completely, so copy the whole line from that file before changing it.
 
+`START_ARGS` can also be overridden as an environment variable. It may have several lines, and a value with spaces or quotes goes in single quotes, e.g. `--chat-template-kwargs '{"enable_thinking": false}'`.
+
 | Context | How | What each slot gets |
 |---|---|---|
 | Split (built in) | `START_ARGS` as it is | a fixed 384K (393216 tokens) |
